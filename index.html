@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚦 學生紅綠燈情境思考白板</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header>
+    <div class="logo">
+      <span>🚦</span> 學生紅綠燈情境思考白板
+    </div>
+    <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255, 255, 255, 0.05); padding: 0.35rem 0.75rem; border-radius: 10px; border: 1px solid var(--panel-border);">
+      <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-muted);">🏫 班級：</span>
+      <select id="class-selector" style="background: transparent; border: none; color: var(--text-main); font-weight: 700; outline: none; cursor: pointer; font-size: 0.95rem;">
+        <option value="601" style="background: var(--bg-color);">601 班</option>
+        <option value="602" style="background: var(--bg-color);">602 班</option>
+        <option value="603" style="background: var(--bg-color);">603 班</option>
+        <option value="604" style="background: var(--bg-color);">604 班</option>
+        <option value="605" style="background: var(--bg-color);">605 班</option>
+      </select>
+    </div>
+    <div class="nav-modes">
+      <button id="btn-mode-student" class="nav-btn active">
+        <span>👨‍💻</span> 學生思考端
+      </button>
+      <button id="btn-mode-teacher" class="nav-btn">
+        <span>👨‍🏫</span> 教師展示端
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+
+    <!-- Left Column: Hardware Simulator (Unified for both student/teacher views) -->
+    <aside class="glass-panel simulator-card">
+      <h2 class="panel-title"><span>🔌</span> 虛擬教具模擬器</h2>
+      
+      <!-- Current playback target (for teacher projecting logic) -->
+      <div id="sim-status-bar" style="display: none;" class="current-playback-indicator">
+        正在測試: <span id="sim-current-name">自訂邏輯</span>
+      </div>
+
+      <!-- Traffic Light Case -->
+      <div class="traffic-light-casing">
+        <!-- Red Light Housing -->
+        <div id="red-light-box" class="light-housing active-red">
+          <svg id="red-light-svg" viewBox="0 0 50 50">
+            <!-- Standing Pedestrian -->
+            <circle cx="25" cy="11" r="4.5" />
+            <path d="M25,15 L25,27" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="25" y1="17" x2="16" y2="25" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            <line x1="25" y1="17" x2="34" y2="25" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            <line x1="23" y1="27" x2="20" y2="42" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="27" y1="27" x2="30" y2="42" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- Green Light Housing -->
+        <div id="green-light-box" class="light-housing">
+          <svg id="green-light-svg" viewBox="0 0 50 50">
+            <!-- Walking Pedestrian -->
+            <circle cx="25" cy="11" r="4.5" />
+            <path d="M25,15 L25,27" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="25" y1="17" x2="16" y2="24" stroke="currentColor" stroke-width="4" stroke-linecap="round" class="walk-arm-left" />
+            <line x1="25" y1="17" x2="34" y2="24" stroke="currentColor" stroke-width="4" stroke-linecap="round" class="walk-arm-right" />
+            <line x1="25" y1="27" x2="17" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" class="walk-leg-left" />
+            <line x1="25" y1="27" x2="33" y2="40" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" class="walk-leg-right" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Buzzer/Speaker Unit -->
+      <div class="buzzer-box">
+        <span class="label-title">📢 蜂鳴器警示音</span>
+        <div id="virtual-speaker" class="speaker-unit">
+          <span>🔊</span>
+          <div class="sound-wave"></div>
+          <div class="sound-wave"></div>
+        </div>
+      </div>
+
+      <!-- Push Button Unit -->
+      <div class="button-unit">
+        <span class="label-title">🔘 行人觸發按鈕</span>
+        <button id="virtual-button" class="physical-btn">
+          <div class="btn-cap">PRESS</div>
+        </button>
+        <span class="label-title" style="font-size: 0.75rem; margin-top: 0.2rem;">按住不放以測試邏輯</span>
+      </div>
+    </aside>
+
+    <!-- Right Column: Workspace Panels -->
+    <section class="workspace-area">
+
+      <!-- ================= STUDENT VIEW ================= -->
+      <div id="view-student" class="student-flow">
+        
+        <!-- Seat Identifier Selector -->
+        <div class="glass-panel">
+          <h2 class="panel-title"><span>👥</span> 選取你的座號 (1 - 30 號)</h2>
+          <div class="team-selector">
+            <div id="team-grid" class="team-grid">
+              <!-- Rendered by JS: Seats 1 to 30 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Task & Whiteboard Panel -->
+        <div class="glass-panel">
+          <div class="task-tabs">
+            <button id="tab-task1" class="tab-btn active" data-task="task1">🎯 任務一：小綠人走路</button>
+            <button id="tab-task2" class="tab-btn" data-task="task2">📢 任務二：警示音控制</button>
+          </div>
+
+          <!-- Task Guide Description -->
+          <div id="task-guide" class="task-intro-box">
+            <!-- Rendered by JS based on selected tab -->
+          </div>
+
+          <!-- The Visual Whiteboard Canvas -->
+          <div>
+            <span class="label-title">📋 你的思考流程白板</span>
+            <div id="whiteboard-canvas" class="whiteboard-canvas">
+              <!-- Blocks appended here when student clicks toolbox buttons -->
+            </div>
+
+            <!-- NKNU Block code display -->
+            <div id="nknu-block-panel" style="margin-top: 1rem; background: rgba(79, 70, 229, 0.04); border: 1px solid rgba(79, 70, 229, 0.15); border-radius: 12px; padding: 1rem; display: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span class="label-title" style="color: #a5b4fc; margin-bottom: 0;">🧩 NKNU Block 積木對照 (ESP32 核心)</span>
+                <button id="btn-hide-nknu" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.8rem; font-weight: 700;">[ 隱藏 ]</button>
+              </div>
+              <div id="nknu-block-content" style="font-family: monospace; font-size: 0.85rem; line-height: 1.6; color: #d1d5db; white-space: pre-wrap; background: rgba(0,0,0,0.3); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--panel-border);">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+            
+            <div id="nknu-block-trigger-container" style="margin-top: 0.5rem; display: flex; justify-content: flex-end;">
+              <button id="btn-show-nknu" class="nav-btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px; background: rgba(79, 70, 229, 0.15); border-color: rgba(79, 70, 229, 0.3); color: #a5b4fc;">
+                🧩 轉換為 NKNU Block 積木對照
+              </button>
+            </div>
+          </div>
+        </div>
+
+          <!-- Visual Blocks Toolbox -->
+          <div class="toolbox-section">
+            <span class="label-title">🛠️ 思考與控制積木 (點擊加入白板)</span>
+            
+            <!-- Triggers Category -->
+            <div class="block-category">
+              <span class="category-title">⚡ 觸發事件</span>
+              <div class="blocks-pool">
+                <button class="logic-block block-trigger" data-type="trigger" data-value="press">
+                  當按下按鈕 時
+                </button>
+                <button class="logic-block block-trigger" data-type="trigger" data-value="release">
+                  當放開按鈕 時
+                </button>
+              </div>
+            </div>
+
+            <!-- Actions Category -->
+            <div class="block-category">
+              <span class="category-title">⚙️ 硬體動作</span>
+              <div class="blocks-pool">
+                <button class="logic-block block-action" data-type="action" data-value="walk">
+                  小綠人開始走路 🏃‍♂️
+                </button>
+                <button class="logic-block block-action" data-type="action" data-value="stop">
+                  小綠人靜止站立 🛑
+                </button>
+                <button class="logic-block block-action" data-type="action" data-value="beep">
+                  蜂鳴器發出警示音 🔊
+                </button>
+                <button class="logic-block block-action" data-type="action" data-value="mute">
+                  蜂鳴器保持靜音 🔇
+                </button>
+                <button class="logic-block block-action" data-type="action" data-value="red">
+                  顯示紅燈 🔴
+                </button>
+              </div>
+            </div>
+
+            <!-- Reasons Category -->
+            <div class="block-category">
+              <span class="category-title">💡 思考解釋 (為什麼這麼做？)</span>
+              <div class="blocks-pool">
+                <button class="logic-block block-reason" data-type="reason" data-value="walk-ok">
+                  提示行人可以過馬路
+                </button>
+                <button class="logic-block block-reason" data-type="reason" data-value="stop-warning">
+                  警告目前不能通過
+                </button>
+                <button class="logic-block block-reason" data-type="reason" data-value="safety">
+                  為維護行人過馬路的安全
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Controls -->
+          <div class="action-controls">
+            <button id="btn-clear-board" class="action-btn btn-clear">
+              <span>🗑️</span> 清空白板
+            </button>
+            <button id="btn-submit-board" class="action-btn btn-submit">
+              <span>📤</span> 提交思考模式
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= TEACHER VIEW ================= -->
+      <div id="view-teacher" class="teacher-dashboard" style="display: none;">
+        
+        <!-- Summary Stats Board -->
+        <div class="dashboard-stats">
+          <div class="stat-card">
+            <div id="stat-sub-count" class="stat-value">0 / 30</div>
+            <div class="stat-label">已提交人數</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-task1-ok" class="stat-value">0%</div>
+            <div class="stat-label">任務一正確率</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-task2-ok" class="stat-value">0%</div>
+            <div class="stat-label">任務二正確率</div>
+          </div>
+        </div>
+
+        <!-- Class Whiteboard sticky note wall -->
+        <div class="glass-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--panel-border); padding-bottom: 0.75rem;">
+            <h2 class="panel-title" style="border:none; padding:0;"><span>📋</span> 全班思考成果白板</h2>
+            <div style="display: flex; gap: 0.5rem;">
+              <button id="btn-load-presets" class="nav-btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px;">
+                📥 載入模擬示範組
+              </button>
+              <button id="btn-clear-submissions" class="nav-btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px; background: rgba(255, 23, 68, 0.1); border-color: rgba(255, 23, 68, 0.3); color: #ff5252;">
+                🗑️ 清空所有提交
+              </button>
+            </div>
+          </div>
+
+          <!-- Note Grid Container -->
+          <div id="submission-grid" class="submission-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Live Toast Notification -->
+  <div id="toast" class="toast">
+    <span id="toast-icon">✨</span>
+    <span id="toast-message">訊息提示</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
